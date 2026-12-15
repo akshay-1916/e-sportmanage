@@ -2,7 +2,10 @@
 //  E-SPORTS MANAGEMENT — SHARED JAVASCRIPT
 // ============================================================
 
-const API = '/api';
+const API_BASE = window.location.hostname.endsWith('netlify.app')
+    ? 'https://YOUR-RENDER-APP.onrender.com'
+    : '';
+const API = `${API_BASE}/api`;
 
 // ── Sidebar Injection ──────────────────────────────────────
 function renderSidebar(activePage) {
@@ -41,10 +44,17 @@ function renderSidebar(activePage) {
 // ── Fetch helpers ──────────────────────────────────────────
 async function apiFetch(endpoint, options = {}) {
     const res = await fetch(API + endpoint, {
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
         ...options,
     });
-    const data = await res.json();
+    const text = await res.text();
+    let data = {};
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        data = { error: text || 'Invalid server response' };
+    }
     if (!res.ok) throw new Error(data.error || 'Request failed');
     return data;
 }

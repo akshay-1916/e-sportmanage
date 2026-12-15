@@ -1,9 +1,9 @@
 SET SQL_SAFE_UPDATES = 0;
 SET FOREIGN_KEY_CHECKS = 0;
 
--- Select the target database before running this schema.
+-- Select your cloud database first before running this script.
 
-CREATE TABLE Player (
+CREATE TABLE IF NOT EXISTS Player (
     player_id  INT AUTO_INCREMENT PRIMARY KEY,
     name       VARCHAR(100) NOT NULL,
     username   VARCHAR(50)  NOT NULL UNIQUE,
@@ -14,7 +14,7 @@ CREATE TABLE Player (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE Team (
+CREATE TABLE IF NOT EXISTS Team (
     team_id    INT AUTO_INCREMENT PRIMARY KEY,
     team_name  VARCHAR(100) NOT NULL UNIQUE,
     captain_id INT,
@@ -23,7 +23,7 @@ CREATE TABLE Team (
     FOREIGN KEY (captain_id) REFERENCES Player(player_id) ON DELETE SET NULL
 );
 
-CREATE TABLE Team_Members (
+CREATE TABLE IF NOT EXISTS Team_Members (
     team_id     INT NOT NULL,
     player_id   INT NOT NULL,
     joined_date DATE,
@@ -33,7 +33,7 @@ CREATE TABLE Team_Members (
     FOREIGN KEY (player_id) REFERENCES Player(player_id) ON DELETE CASCADE
 );
 
-CREATE TABLE Sponsor (
+CREATE TABLE IF NOT EXISTS Sponsor (
     sponsor_id    INT AUTO_INCREMENT PRIMARY KEY,
     sponsor_name  VARCHAR(100) NOT NULL,
     industry      VARCHAR(100),
@@ -41,7 +41,7 @@ CREATE TABLE Sponsor (
     amount        DECIMAL(12,2) DEFAULT 0.00
 );
 
-CREATE TABLE Tournament (
+CREATE TABLE IF NOT EXISTS Tournament (
     tournament_id   INT AUTO_INCREMENT PRIMARY KEY,
     tournament_name VARCHAR(150) NOT NULL,
     game_name       VARCHAR(100) NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE Tournament (
     FOREIGN KEY (sponsor_id) REFERENCES Sponsor(sponsor_id) ON DELETE SET NULL
 );
 
-CREATE TABLE Registration (
+CREATE TABLE IF NOT EXISTS Registration (
     reg_id        INT AUTO_INCREMENT PRIMARY KEY,
     team_id       INT NOT NULL,
     tournament_id INT NOT NULL,
@@ -64,7 +64,7 @@ CREATE TABLE Registration (
     FOREIGN KEY (tournament_id) REFERENCES Tournament(tournament_id) ON DELETE CASCADE
 );
 
-CREATE TABLE Matches (
+CREATE TABLE IF NOT EXISTS Matches (
     match_id      INT AUTO_INCREMENT PRIMARY KEY,
     tournament_id INT NOT NULL,
     team1_id      INT NOT NULL,
@@ -78,7 +78,7 @@ CREATE TABLE Matches (
     FOREIGN KEY (team2_id)      REFERENCES Team(team_id)
 );
 
-CREATE TABLE Match_Result (
+CREATE TABLE IF NOT EXISTS Match_Result (
     result_id      INT AUTO_INCREMENT PRIMARY KEY,
     match_id       INT NOT NULL UNIQUE,
     winner_team_id INT NOT NULL,
@@ -90,7 +90,7 @@ CREATE TABLE Match_Result (
     FOREIGN KEY (loser_team_id)  REFERENCES Team(team_id)
 );
 
-CREATE TABLE Ranking (
+CREATE TABLE IF NOT EXISTS Ranking (
     ranking_id    INT AUTO_INCREMENT PRIMARY KEY,
     team_id       INT NOT NULL UNIQUE,
     tournament_id INT NOT NULL,
@@ -102,7 +102,7 @@ CREATE TABLE Ranking (
     FOREIGN KEY (tournament_id) REFERENCES Tournament(tournament_id) ON DELETE CASCADE
 );
 
-CREATE TABLE Reward (
+CREATE TABLE IF NOT EXISTS Reward (
     reward_id     INT AUTO_INCREMENT PRIMARY KEY,
     team_id       INT NOT NULL,
     tournament_id INT NOT NULL,
@@ -113,42 +113,42 @@ CREATE TABLE Reward (
     FOREIGN KEY (tournament_id) REFERENCES Tournament(tournament_id) ON DELETE CASCADE
 );
 
-INSERT INTO Player (name, username, email, phone, age, country) VALUES
-('Rahul Sharma',   'rahulOP',   'rahul@gmail.com',  '9876543210', 22, 'India'),
-('Priya Menon',    'priyaX',    'priya@gmail.com',  '9876543211', 20, 'India'),
-('Arjun Patel',    'arjun99',   'arjun@gmail.com',  '9876543212', 21, 'India'),
-('Sneha Rao',      'snehafire', 'sneha@gmail.com',  '9876543213', 19, 'India'),
-('Vikram Singh',   'vikramGG',  'vikram@gmail.com', '9876543214', 23, 'India'),
-('Ananya Das',     'ananyaPro', 'ananya@gmail.com', '9876543215', 20, 'India'),
-('Rohan Kapoor',   'rohanK',    'rohan@gmail.com',  '9876543216', 24, 'India'),
-('Meera Iyer',     'meeraIYR',  'meera@gmail.com',  '9876543217', 21, 'India'),
-('Karan Malhotra', 'karanM',    'karan@gmail.com',  '9876543218', 22, 'India'),
-('Divya Nair',     'divyaN',    'divya@gmail.com',  '9876543219', 20, 'India');
+INSERT IGNORE INTO Player (player_id, name, username, email, phone, age, country) VALUES
+(1,  'Rahul Sharma',   'rahulOP',   'rahul@gmail.com',  '9876543210', 22, 'India'),
+(2,  'Priya Menon',    'priyaX',    'priya@gmail.com',  '9876543211', 20, 'India'),
+(3,  'Arjun Patel',    'arjun99',   'arjun@gmail.com',  '9876543212', 21, 'India'),
+(4,  'Sneha Rao',      'snehafire', 'sneha@gmail.com',  '9876543213', 19, 'India'),
+(5,  'Vikram Singh',   'vikramGG',  'vikram@gmail.com', '9876543214', 23, 'India'),
+(6,  'Ananya Das',     'ananyaPro', 'ananya@gmail.com', '9876543215', 20, 'India'),
+(7,  'Rohan Kapoor',   'rohanK',    'rohan@gmail.com',  '9876543216', 24, 'India'),
+(8,  'Meera Iyer',     'meeraIYR',  'meera@gmail.com',  '9876543217', 21, 'India'),
+(9,  'Karan Malhotra', 'karanM',    'karan@gmail.com',  '9876543218', 22, 'India'),
+(10, 'Divya Nair',     'divyaN',    'divya@gmail.com',  '9876543219', 20, 'India');
 
-INSERT INTO Team (team_name, captain_id) VALUES
-('Phantom Strike', 1),
-('Nova Blaze',     3),
-('Iron Wolves',    5),
-('Shadow Clan',    7),
-('Cyber Knights',  9);
+INSERT IGNORE INTO Team (team_id, team_name, captain_id) VALUES
+(1, 'Phantom Strike', 1),
+(2, 'Nova Blaze',     3),
+(3, 'Iron Wolves',    5),
+(4, 'Shadow Clan',    7),
+(5, 'Cyber Knights',  9);
 
-INSERT INTO Team_Members (team_id, player_id, role, joined_date) VALUES
+INSERT IGNORE INTO Team_Members (team_id, player_id, role, joined_date) VALUES
 (1, 1,  'Captain', '2026-01-01'), (1, 2,  'Support', '2026-01-01'),
 (2, 3,  'Captain', '2026-01-01'), (2, 4,  'Fragger', '2026-01-01'),
 (3, 5,  'Captain', '2026-01-01'), (3, 6,  'IGL',     '2026-01-01'),
 (4, 7,  'Captain', '2026-01-01'), (4, 8,  'Sniper',  '2026-01-01'),
 (5, 9,  'Captain', '2026-01-01'), (5, 10, 'Support', '2026-01-01');
 
-INSERT INTO Sponsor (sponsor_name, industry, contact_email, amount) VALUES
-('TechArena', 'Technology', 'contact@techarena.com', 500000.00),
-('GameFuel',  'Beverages',  'info@gamefuel.com',     250000.00),
-('NeoGear',   'Hardware',   'sponsor@neogear.com',   750000.00);
+INSERT IGNORE INTO Sponsor (sponsor_id, sponsor_name, industry, contact_email, amount) VALUES
+(1, 'TechArena', 'Technology', 'contact@techarena.com', 500000.00),
+(2, 'GameFuel',  'Beverages',  'info@gamefuel.com',     250000.00),
+(3, 'NeoGear',   'Hardware',   'sponsor@neogear.com',   750000.00);
 
-INSERT INTO Tournament (tournament_name, game_name, start_date, end_date, prize_pool, sponsor_id, status) VALUES
-('India Clash Championship', 'VALORANT', '2026-03-01', '2026-03-20', 1000000.00, 1, 'Ongoing'),
-('South Asia Open Cup',      'BGMI',     '2026-04-10', '2026-04-30',  500000.00, 2, 'Upcoming');
+INSERT IGNORE INTO Tournament (tournament_id, tournament_name, game_name, start_date, end_date, prize_pool, sponsor_id, status) VALUES
+(1, 'India Clash Championship', 'VALORANT', '2026-03-01', '2026-03-20', 1000000.00, 1, 'Ongoing'),
+(2, 'South Asia Open Cup',      'BGMI',     '2026-04-10', '2026-04-30',  500000.00, 2, 'Upcoming');
 
-INSERT INTO Registration (team_id, tournament_id, reg_date, status) VALUES
+INSERT IGNORE INTO Registration (team_id, tournament_id, reg_date, status) VALUES
 (1, 1, '2026-02-15', 'Approved'),
 (2, 1, '2026-02-16', 'Approved'),
 (3, 1, '2026-02-17', 'Approved'),
@@ -157,32 +157,32 @@ INSERT INTO Registration (team_id, tournament_id, reg_date, status) VALUES
 (1, 2, '2026-03-25', 'Pending'),
 (2, 2, '2026-03-25', 'Pending');
 
-INSERT INTO Matches (tournament_id, team1_id, team2_id, scheduled_at, venue, round, status) VALUES
-(1, 1, 2, '2026-03-03 18:00:00', 'Online Arena',       'Group Stage',  'Completed'),
-(1, 3, 4, '2026-03-03 20:00:00', 'Online Arena',       'Group Stage',  'Completed'),
-(1, 5, 1, '2026-03-05 18:00:00', 'Online Arena',       'Group Stage',  'Completed'),
-(1, 2, 3, '2026-03-05 20:00:00', 'Online Arena',       'Group Stage',  'Completed'),
-(1, 4, 5, '2026-03-07 18:00:00', 'Online Arena',       'Group Stage',  'Completed'),
-(1, 1, 3, '2026-03-10 18:00:00', 'Hyderabad LAN',      'Quarter Final','Completed'),
-(1, 2, 4, '2026-03-10 20:00:00', 'Hyderabad LAN',      'Quarter Final','Completed'),
-(1, 5, 2, '2026-03-12 18:00:00', 'Hyderabad LAN',      'Semi Final',   'Completed'),
-(1, 1, 4, '2026-03-12 20:00:00', 'Hyderabad LAN',      'Semi Final',   'Scheduled'),
-(1, 1, 2, '2026-03-20 18:00:00', 'Mumbai Grand Arena', 'Final',        'Scheduled');
+INSERT IGNORE INTO Matches (match_id, tournament_id, team1_id, team2_id, scheduled_at, venue, round, status) VALUES
+(1,  1, 1, 2, '2026-03-03 18:00:00', 'Online Arena',       'Group Stage',   'Completed'),
+(2,  1, 3, 4, '2026-03-03 20:00:00', 'Online Arena',       'Group Stage',   'Completed'),
+(3,  1, 5, 1, '2026-03-05 18:00:00', 'Online Arena',       'Group Stage',   'Completed'),
+(4,  1, 2, 3, '2026-03-05 20:00:00', 'Online Arena',       'Group Stage',   'Completed'),
+(5,  1, 4, 5, '2026-03-07 18:00:00', 'Online Arena',       'Group Stage',   'Completed'),
+(6,  1, 1, 3, '2026-03-10 18:00:00', 'Hyderabad LAN',      'Quarter Final', 'Completed'),
+(7,  1, 2, 4, '2026-03-10 20:00:00', 'Hyderabad LAN',      'Quarter Final', 'Completed'),
+(8,  1, 5, 2, '2026-03-12 18:00:00', 'Hyderabad LAN',      'Semi Final',    'Completed'),
+(9,  1, 1, 4, '2026-03-12 20:00:00', 'Hyderabad LAN',      'Semi Final',    'Scheduled'),
+(10, 1, 1, 2, '2026-03-20 18:00:00', 'Mumbai Grand Arena', 'Final',         'Scheduled');
 
-INSERT INTO Ranking (team_id, tournament_id, points, wins, losses, rank_position) VALUES
+INSERT IGNORE INTO Ranking (team_id, tournament_id, points, wins, losses, rank_position) VALUES
 (1, 1, 9, 3, 0, 1),
 (2, 1, 6, 2, 1, 2),
 (3, 1, 6, 2, 1, 3),
 (4, 1, 0, 0, 3, 5),
 (5, 1, 3, 1, 2, 4);
 
-INSERT INTO Reward (team_id, tournament_id, reward_type, prize_amount, awarded_on) VALUES
+INSERT IGNORE INTO Reward (team_id, tournament_id, reward_type, prize_amount, awarded_on) VALUES
 (1, 1, 'Gold',          500000.00, '2026-03-20'),
 (2, 1, 'Silver',        300000.00, '2026-03-20'),
 (3, 1, 'Bronze',        200000.00, '2026-03-20'),
 (5, 1, 'Participation',  10000.00, '2026-03-20');
 
-INSERT INTO Match_Result (match_id, winner_team_id, loser_team_id, score) VALUES
+INSERT IGNORE INTO Match_Result (match_id, winner_team_id, loser_team_id, score) VALUES
 (1, 1, 2, '13-8'),
 (2, 3, 4, '13-10'),
 (3, 1, 5, '13-5'),
@@ -214,6 +214,7 @@ FROM Player p
 JOIN Team_Members tm ON p.player_id = tm.player_id
 JOIN Team t          ON tm.team_id  = t.team_id;
 
+DROP TRIGGER IF EXISTS trg_update_match_status;
 DELIMITER $$
 
 CREATE TRIGGER trg_update_match_status
@@ -225,6 +226,7 @@ END$$
 
 DELIMITER ;
 
+DROP PROCEDURE IF EXISTS show_team_rankings;
 DELIMITER $$
 
 CREATE PROCEDURE show_team_rankings()

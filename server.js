@@ -16,10 +16,10 @@ require('dotenv').config({ quiet: true });
 const app  = express();
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
-const OTP_BYPASS = !IS_PRODUCTION && process.env.OTP_BYPASS !== 'false';
+const OTP_BYPASS = process.env.OTP_BYPASS === 'true' || (!IS_PRODUCTION && process.env.OTP_BYPASS !== 'false');
 const DEFAULT_OTP = '123456';
-const AUTH_BYPASS = !IS_PRODUCTION && process.env.AUTH_BYPASS !== 'false';
-const PAYMENT_BYPASS = !IS_PRODUCTION && process.env.PAYMENT_BYPASS !== 'false';
+const AUTH_BYPASS = process.env.AUTH_BYPASS === 'true' || (!IS_PRODUCTION && process.env.AUTH_BYPASS !== 'false');
+const PAYMENT_BYPASS = process.env.PAYMENT_BYPASS === 'true' || (!IS_PRODUCTION && process.env.PAYMENT_BYPASS !== 'false');
 
 const dbConfig = {
     host: process.env.DB_HOST || 'localhost',
@@ -27,15 +27,19 @@ const dbConfig = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'esports_db',
+    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
 };
 const db = mysql.createPool({
     ...dbConfig,
-    waitForConnections: true, connectionLimit: 10,
+    waitForConnections: true, connectionLimit: 4,
 });
-const sessionStore = new MySQLStore(dbConfig);
+const sessionStore = new MySQLStore({}, db);
 
 app.set('trust proxy', 1);
-app.use(cors({ origin: process.env.CORS_ORIGIN || (IS_PRODUCTION ? false : true), credentials: true }));
+const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map(o => o.trim()).filter(Boolean)
+    : null;
+app.use(cors({ origin: allowedOrigins || (IS_PRODUCTION ? false : true), credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 const sessionSecret = process.env.SESSION_SECRET || (IS_PRODUCTION ? '' : 'local-development-session-secret');
 if (!sessionSecret) throw new Error('SESSION_SECRET must be configured in production');
@@ -43,7 +47,7 @@ app.use(session({
     secret: sessionSecret,
     store: sessionStore,
     resave: false, saveUninitialized: false,
-    cookie: { secure: IS_PRODUCTION, httpOnly: true, sameSite: 'lax', maxAge: 1000 * 60 * 60 * 4 }
+    cookie: { secure: IS_PRODUCTION, httpOnly: true, sameSite: IS_PRODUCTION ? 'none' : 'lax', maxAge: 1000 * 60 * 60 * 4 }
 }));
 app.get('/health', (req, res) => res.status(200).json({ status: 'ok' }));
 app.use(express.static(path.join(__dirname, 'public')));
