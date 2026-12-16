@@ -31,7 +31,8 @@ const dbConfig = {
 };
 const db = mysql.createPool({
     ...dbConfig,
-    waitForConnections: true, connectionLimit: 4,
+    waitForConnections: true, connectionLimit: 4
+    ,
 });
 const sessionStore = new MySQLStore({}, db);
 

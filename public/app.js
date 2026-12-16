@@ -35,9 +35,7 @@ function renderSidebar(activePage) {
             <div class="nav-section-title">Navigation</div>
             ${links}
         </nav>
-        <div class="sidebar-footer">
-            ESPORTS_DB · MYSQL · NODE.JS
-        </div>
+      
     </aside>`;
 }
 
