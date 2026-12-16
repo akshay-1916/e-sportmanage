@@ -3,7 +3,7 @@
 // ============================================================
 
 const API_BASE = window.location.hostname.endsWith('netlify.app')
-    ? 'https://YOUR-RENDER-APP.onrender.com'
+    ? 'https://esports-backend-ms5p.onrender.com'
     : '';
 const API = `${API_BASE}/api`;
 
